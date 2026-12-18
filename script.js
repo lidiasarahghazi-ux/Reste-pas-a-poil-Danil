@@ -34,7 +34,7 @@ const charactersByName = {
         { label: "JOSMAN QUE POUR TOI", src: "images/Promenade dorée sous les palmiers.png" },
         { label: "encore un nekfeu psq jaime ", src: "images/Silhouette en feu sur sol refletant.png" },
         { label: "Silhouette solitaire", src: "images/Silhouette solitaire sous les branches.png" },
-        { label: "mon sac a dos toujours lord meme vide ", src: "images/Sac à dos rétro en pixel art (1).png" },
+        { label: "mon sac a dos toujours lourd meme vide ", src: "images/Sac à dos rétro en pixel art (1).png" },
         { label: "ThinkPad de notre futur informaticien ", src: "images/Ordinateur portable ThinkPad en pixel art (1).png" },
         { label: "Ton parfum psq tu sens bon ( ton pref)", src: "images/Parfum pixel art Stronger With You intensément (1).png" },
         { label: "Lampe ta3 pixar matchy", src: "images/Lampe articulée rétro en pixel art (1).png" },
@@ -42,7 +42,8 @@ const charactersByName = {
         { label: "Carte Mewtwo que t'as pas voulu me donner batard", src: "images/carte_mewtwo_pixel_detail_apercu_x5.png" },
         { label: "LEOOOOOOOO", src: "images/Chat tigré pixelisé sur fond blanc (1).png" },
         { label: "la montre que ma mama veut voler", src: "images/Montre Casio pixel art bleue (1).png" },
-        { label: "airpod haka tu fais chante a ma mon oreille gauche", src: "images/Écouteur sans fil pixelisé blanc (1).png" }
+        { label: "airpod droit haka tu chantes dans mon oreille gauche", src: "images/Écouteur sans fil pixelisé blanc (1).png" },
+        { label: "Bol Tasty Crousty li t'avais meme pas 1000da pour l'achter", src: "images/Bol pixel art Tasty Crousty (1).png" }
       ],
       bg: [
         { label: "Aucun", src: "" },
@@ -70,22 +71,49 @@ const state = {
   bg: 0
 };
 
-// --- FOND SONORE CHIPTUNE (Web Audio API) ---
+// --- MULTI-PISTES CHIPTUNE (Web Audio API) ---
+const bgmTracks = [
+  {
+    name: "DS Arcade",
+    tempoMs: 210,
+    notes: [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 739.99, 880.0, 739.99,
+      493.88, 659.25, 783.99, 659.25,
+      440.0, 554.37, 659.25, 554.37
+    ]
+  },
+  {
+    name: "Poney Groove",
+    tempoMs: 185,
+    notes: [
+      392.0, 523.25, 659.25, 783.99,
+      659.25, 523.25, 587.33, 783.99,
+      440.0, 587.33, 698.46, 880.0,
+      698.46, 587.33, 523.25, 659.25
+    ]
+  },
+  {
+    name: "Minuit 8-Bit",
+    tempoMs: 250,
+    notes: [
+      329.63, 0, 392.0, 493.88,
+      587.33, 493.88, 392.0, 0,
+      293.66, 0, 349.23, 440.0,
+      523.25, 440.0, 392.0, 329.63
+    ]
+  }
+];
+
 const soundState = {
   enabled: false,
   ctx: null,
   compressor: null,
   masterGain: null,
   timerId: null,
-  step: 0
+  step: 0,
+  trackIndex: 0
 };
-
-const bgmNotes = [
-  523.25, 659.25, 783.99, 659.25,
-  587.33, 739.99, 880.0, 739.99,
-  493.88, 659.25, 783.99, 659.25,
-  440.0, 554.37, 659.25, 554.37
-];
 
 function ensureAudioContext() {
   if (!soundState.ctx) {
@@ -136,12 +164,13 @@ function playTone(freq, duration = 0.14, type = "square", volume = 0.12) {
 
 function startBgmLoop() {
   stopBgmLoop();
+  const track = bgmTracks[soundState.trackIndex % bgmTracks.length];
   soundState.timerId = setInterval(() => {
     if (!soundState.enabled) return;
-    const freq = bgmNotes[soundState.step % bgmNotes.length];
+    const freq = track.notes[soundState.step % track.notes.length];
     playTone(freq, 0.16, "square", 0.11);
     soundState.step += 1;
-  }, 210);
+  }, track.tempoMs);
 }
 
 function stopBgmLoop() {
@@ -153,8 +182,14 @@ function stopBgmLoop() {
 
 function updateSoundButton() {
   const btn = document.getElementById("sound-toggle-btn");
-  if (!btn) return;
-  btn.textContent = soundState.enabled ? "SON: ON" : "SON: OFF";
+  if (btn) {
+    btn.textContent = soundState.enabled ? "SON: ON" : "SON: OFF";
+  }
+  const trackBtn = document.getElementById("track-toggle-btn");
+  if (trackBtn) {
+    const track = bgmTracks[soundState.trackIndex % bgmTracks.length];
+    trackBtn.title = `Piste : ${track.name}`;
+  }
 }
 
 function toggleSound() {
@@ -165,6 +200,16 @@ function toggleSound() {
     playTone(880, 0.08, "square", 0.14);
   } else {
     stopBgmLoop();
+  }
+  updateSoundButton();
+}
+
+function cycleTrack() {
+  soundState.trackIndex = (soundState.trackIndex + 1) % bgmTracks.length;
+  soundState.step = 0;
+  if (soundState.enabled) {
+    startBgmLoop();
+    playTone(783.99, 0.08, "square", 0.14);
   }
   updateSoundButton();
 }
@@ -395,6 +440,10 @@ function getAccessoryBox(src, canvasSize) {
   } else if (src.includes("Chat tigré pixelisé sur fond blanc (1).png")) {
     widthRatio = 0.26;
     leftRatio = 0.71;
+    topRatio = 0.63;
+  } else if (src.includes("Bol pixel art Tasty Crousty (1).png")) {
+    widthRatio = 0.25;
+    leftRatio = 0.7;
     topRatio = 0.63;
   }
 
