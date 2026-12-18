@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS Habille ton Danil Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="ds-shell">
+    <!-- ÉCRAN D'ACCUEIL -->
+    <section id="welcome-screen" class="screen">
+      <div class="top-screen welcome-top">
+        <div class="ds-leds" aria-hidden="true">
+          <span class="led led-green"></span>
+          <span class="led led-amber"></span>
+        </div>
+
+        <div class="ds-badge">NINTENDO DS • DANIL EDITION</div>
+        <h1 class="game-title">HABILLE<br />TON DANIL</h1>
+        <p class="subtitle">Studio bande comme un poney édition</p>
+
+        <div class="title-showcase" aria-hidden="true">
+          <div class="showcase-grid"></div>
+          <div class="showcase-sprite-wrap">
+            <img
+              src="images/danil.png"
+              alt="Aperçu pixel art de Danil"
+              class="showcase-sprite"
+            />
+          </div>
+          <div class="showcase-bar">
+            <span>SYS.01</span>
+            <span>READY</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-screen welcome-bottom">
+        <form id="name-form" onsubmit="handleNameSubmit(event)">
+          <label for="player-name" class="input-label">ENTRER LE NOM DU JOUEUR</label>
+          <p class="input-hint">(ya que toi Danil mais fais genre)</p>
+          <div class="input-row">
+            <input
+              type="text"
+              id="player-name"
+              placeholder="Ex: Danil..."
+              autocomplete="off"
+            />
+            <button type="submit" class="ds-btn primary start-btn">START</button>
+          </div>
+          <p id="name-feedback" class="feedback" role="alert"></p>
+        </form>
+
+        <div class="roster-box">
+          <span class="roster-label">PERSONNAGES SÉLECTIONNÉE:</span>
+          <div id="roster-chips" class="chips"></div>
+        </div>
+
+        <div class="welcome-footer">
+          <span>Un jeu crée par ROUMAISSA &amp; aka LIDIA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉCRAN DE JEU -->
+    <section id="game-screen" class="screen hidden">
+      <div class="top-screen">
+        <div class="hud-bar">
+          <span id="active-player-title" class="player-tag">DANILOU</span>
+          <span id="active-cat-label" class="cat-tag">VÊTEMENTS</span>
+          <div class="hud-actions">
+            <button type="button" id="sound-toggle-btn" class="ds-btn small" onclick="toggleSound()">
+              SON: OFF
+            </button>
+            <button type="button" class="ds-btn small" onclick="goToWelcome()">ACCUEIL</button>
+          </div>
+        </div>
+
+        <div class="avatar-stage" id="avatar-stage">
+          <img id="layer-bg" class="layer layer-bg" src="" alt="" />
+          <img id="layer-acc" class="layer layer-acc" src="" alt="" />
+          <img id="layer-base" class="layer layer-base" src="" alt="" />
+          <img id="layer-clothes" class="layer layer-clothes" src="" alt="" />
+        </div>
+
+        <div class="item-info-bar">
+          <span id="item-counter" class="counter">VIDE (1/1)</span>
+          <span id="item-name" class="item-name">Aucun</span>
+        </div>
+      </div>
+
+      <div class="bottom-screen">
+        <div class="categories">
+          <button
+            type="button"
+            class="cat-btn active"
+            onclick="selectCategory('clothes', 'VÊTEMENTS', this)"
+          >
+            VÊTEMENTS
+          </button>
+          <button
+            type="button"
+            class="cat-btn"
+            onclick="selectCategory('acc', 'ACCESSOIRES', this)"
+          >
+            ACCESSOIRES
+          </button>
+          <button
+            type="button"
+            class="cat-btn"
+            onclick="selectCategory('bg', 'BACKGROUND', this)"
+          >
+            BACKGROUND
+          </button>
+        </div>
+
+        <div class="nav-controls">
+          <button type="button" class="ds-btn" onclick="prevItem()">◀ PRÉC.</button>
+          <button type="button" class="ds-btn" onclick="nextItem()">SUIV. ▶</button>
+        </div>
+
+        <div class="action-controls">
+          <button type="button" class="ds-btn secondary" onclick="randomizeFit()">ALÉATOIRE</button>
+          <button type="button" class="ds-btn danger" onclick="resetFit()">RESET</button>
+        </div>
+
+        <button type="button" class="ds-btn save-btn" onclick="saveFinalLook()">
+          ENREGISTRER LOOK
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALE D'APERÇU PLEIN ÉCRAN -->
+  <div
+    id="final-look-modal"
+    class="modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Aperçu du look final"
+    onclick="if (event.target === this) closeFinalLookModal()"
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">LOOK FINAL — DANIL</span>
+        <button type="button" class="ds-btn small danger" onclick="closeFinalLookModal()">X</button>
+      </div>
+      <div class="modal-preview">
+        <img id="final-look-img" alt="Aperçu du look final" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ds-btn save-btn" onclick="downloadFinalLook()">
+          TÉLÉCHARGER PNG
+        </button>
+        <button type="button" class="ds-btn" onclick="closeFinalLookModal()">
+          FERMER
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
